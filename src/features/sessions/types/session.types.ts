@@ -209,11 +209,8 @@ export interface RosterStudent {
 }
 
 export interface SessionRoster {
-  session: {
-    id: string;
-    sessionDate: string;
-    evaluationMode: EvaluationMode;
-  };
+  /** `GET /sessions/:id` bilan bir xil to'liq obyekt. */
+  session: SessionItem & { groupId: string };
   /** Ism bo'yicha tartiblangan. */
   students: RosterStudent[];
 }

@@ -105,6 +105,8 @@
     "CONCURRENT_UPDATE": "Ma'lumot shu orada boshqa so'rov bilan o'zgardi. Qayta urinib ko'ring",
     "DATABASE_UNAVAILABLE": "Server vaqtincha javob bermayapti. Birozdan keyin qayta urinib ko'ring",
     "DATABASE_REQUEST_FAILED": "So'rovni bajarib bo'lmadi",
+    "LOOKUP_INCLUDE_REQUIRED": "So'rovda kerakli ro'yxatlar ko'rsatilmagan",
+    "LOOKUP_FORBIDDEN": "Bu ma'lumotni ko'rishga ruxsatingiz yo'q",
     "requestId": "Xato kodi: {{id}}",
     "fields": {
       "username": "Username",

@@ -28,4 +28,5 @@ export const ENDPOINTS = {
   TENANT_SETTINGS: "/api/tenant-settings",
   HOLIDAYS: "/api/holidays",
   AUDIT_LOGS: "/api/audit-logs",
+  LOOKUPS: "/api/lookups",
 };

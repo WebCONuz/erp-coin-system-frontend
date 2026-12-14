@@ -105,6 +105,8 @@
     "CONCURRENT_UPDATE": "Данные были изменены другим запросом. Попробуйте ещё раз",
     "DATABASE_UNAVAILABLE": "Сервер временно не отвечает. Попробуйте немного позже",
     "DATABASE_REQUEST_FAILED": "Не удалось выполнить запрос",
+    "LOOKUP_INCLUDE_REQUIRED": "В запросе не указаны нужные списки",
+    "LOOKUP_FORBIDDEN": "У вас нет доступа к этим данным",
     "requestId": "Код ошибки: {{id}}",
     "fields": {
       "username": "Username",

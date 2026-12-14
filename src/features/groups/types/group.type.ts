@@ -61,6 +61,8 @@ export interface GroupDetail {
     phone: string;
   };
   students: GroupStudent[];
+  /** Faqat `?include=stats` bilan keladi (`GET /groups/:id/stats` bilan bir xil). */
+  stats?: GroupStats;
 }
 
 export interface StudentUser {

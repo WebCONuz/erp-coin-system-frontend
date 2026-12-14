@@ -105,6 +105,8 @@
     "CONCURRENT_UPDATE": "Маълумот шу орада бошқа сўров билан ўзгарди. Қайта уриниб кўринг",
     "DATABASE_UNAVAILABLE": "Сервер вақтинча жавоб бермаяпти. Бироздан кейин қайта уриниб кўринг",
     "DATABASE_REQUEST_FAILED": "Сўровни бажариб бўлмади",
+    "LOOKUP_INCLUDE_REQUIRED": "Сўровда керакли рўйхатлар кўрсатилмаган",
+    "LOOKUP_FORBIDDEN": "Бу маълумотни кўришга рухсатингиз йўқ",
     "requestId": "Хато коди: {{id}}",
     "fields": {
       "username": "Username",

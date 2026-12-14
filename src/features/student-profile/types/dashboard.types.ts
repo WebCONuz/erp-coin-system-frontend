@@ -35,10 +35,24 @@ export interface DashboardPendingPurchase {
 
 // Do'kondagi faol sovg'alar narxi oralig'i — GardenPath darajalari shundan hisoblanadi.
 // Faol sovg'a bo'lmasa: minPrice/maxPrice = null, activeCount = 0.
-export interface DashboardRewards {
+export interface RewardLevels {
   minPrice: number | null;
   maxPrice: number | null;
   activeCount: number;
+}
+
+/** Eng arzon faol sovg'a (narxlari teng bo'lsa — avval qo'shilgani). */
+export interface CheapestReward {
+  id: string;
+  title: string;
+  coinPrice: number;
+  /** Nisbiy yo'l — oldiga `VITE_API_URL` qo'shiladi. */
+  imageUrl: string | null;
+}
+
+export interface DashboardRewards extends RewardLevels {
+  /** Faol sovg'a bo'lmasa `null`. */
+  cheapest: CheapestReward | null;
 }
 
 export interface DashboardResponse {
