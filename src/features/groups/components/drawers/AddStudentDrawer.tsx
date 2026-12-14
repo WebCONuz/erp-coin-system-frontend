@@ -47,14 +47,19 @@ export const AddStudentDrawer = ({
 
   // Guruhga faqat shu tenantdagi faol o'quvchi qo'shiladi (aks holda 400/404).
   // Sahifaning URL filtrlari (search/page/groupId) bu ro'yxatga ta'sir qilmasin.
-  const { data: studentsData, isLoading } = useStudents(100, {
-    isActive: "true",
-    search: undefined,
-    groupId: undefined,
-    page: undefined,
-    sortBy: undefined,
-    sortOrder: undefined,
-  });
+  // Drawer yopiq bo'lsa so'rov ketmaydi.
+  const { data: studentsData, isLoading } = useStudents(
+    100,
+    {
+      isActive: "true",
+      search: undefined,
+      groupId: undefined,
+      page: undefined,
+      sortBy: undefined,
+      sortOrder: undefined,
+    },
+    { enabled: open },
+  );
   const addStudent = useAddStudent(group.id);
   const bulkAddStudents = useBulkAddStudents(group.id);
 

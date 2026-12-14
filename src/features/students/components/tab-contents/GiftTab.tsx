@@ -22,7 +22,18 @@ import type { StudentDetailFull } from "../../types";
 
 const PAGE_SIZE = 9;
 
-export const GiftTab = ({ student }: { student?: StudentDetailFull }) => {
+type GiftTabProps = { student?: StudentDetailFull };
+
+// So'rov `TabsContent` ichidagi komponentda: Radix faol bo'lmagan tab
+// kontentini mount qilmaydi, shuning uchun "Sovg'alar" tabi ochilmaguncha
+// `/purchases` so'ralmaydi.
+export const GiftTab = ({ student }: GiftTabProps) => (
+  <TabsContent value="gifts" className="mt-4">
+    <GiftList student={student} />
+  </TabsContent>
+);
+
+const GiftList = ({ student }: GiftTabProps) => {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [action, setAction] = useState<{
@@ -41,7 +52,7 @@ export const GiftTab = ({ student }: { student?: StudentDetailFull }) => {
   const purchases = data?.data ?? [];
 
   return (
-    <TabsContent value="gifts" className="mt-4">
+    <>
       <div className="space-y-3">
         <h3 className="font-heading text-base font-semibold">
           {t("students.giftTab.title", { count: data?.total ?? 0 })}
@@ -140,6 +151,6 @@ export const GiftTab = ({ student }: { student?: StudentDetailFull }) => {
         status={action?.status ?? null}
         onClose={() => setAction(null)}
       />
-    </TabsContent>
+    </>
   );
 };

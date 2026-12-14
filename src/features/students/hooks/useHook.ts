@@ -38,6 +38,7 @@ import { useIdempotencyKey } from "@/hooks";
 export const useStudents = (
   limit?: number,
   overrides?: Record<string, string | undefined>,
+  options?: { enabled?: boolean },
 ) => {
   const [searchParams] = useSearchParams();
   const status = searchParams.get("status");
@@ -56,6 +57,7 @@ export const useStudents = (
   return useQuery({
     queryKey: studentKeys.allStudents(params),
     queryFn: () => getAllStudents(params),
+    enabled: options?.enabled ?? true,
   });
 };
 

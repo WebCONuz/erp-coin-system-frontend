@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { teacherProfilePath } from "@/features/teachers/constants";
 import { useTranslation } from "react-i18next";
 import { BookOpen, Calendar, GraduationCap, Pencil, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -40,7 +41,7 @@ export const GroupInfo = ({ group, onEdit }: GroupInfoProps) => {
             <Fact icon={GraduationCap} label={t("common.teacher")}>
               {group.teacher ? (
                 <Link
-                  to={`/admin/teachers/${group.teacher.id}`}
+                  to={teacherProfilePath(group.teacher.id)}
                   className="underline-offset-4 hover:text-primary hover:underline"
                 >
                   {group.teacher.fullName}
