@@ -13,6 +13,7 @@ import { dashboardKeys } from "@/features/dashboard/constants";
 import { auditLogKeys } from "@/features/audit-logs/constants";
 import { studentSelfKeys } from "@/features/student-profile/constants";
 import { teacherSelfKeys } from "@/features/teacher-profile/constants";
+import { useAuth } from "@/features/auth/hooks/useLogin";
 import { sessionKeys } from "../constants";
 import {
   createSession,
@@ -21,7 +22,6 @@ import {
   getAttendance,
   getSessionById,
   getSessionRoster,
-  getSessionTypes,
   lockSession,
   saveAttendance,
   saveResults,
@@ -128,12 +128,11 @@ export const useDeleteSession = () => {
 };
 
 /** Tur → rejim konfiguratsiyasi deyarli o'zgarmaydi, shuning uchun bir marta olinadi. */
+// Sessiya turlari `GET /auth/me` → `sessionTypes` da keladi (alohida so'rovsiz).
+// Interfeys useQuery'ga o'xshash ({ data }) qoldirilgan.
 export const useSessionTypes = () => {
-  return useQuery({
-    queryKey: sessionKeys.sessionTypes(),
-    queryFn: getSessionTypes,
-    staleTime: Infinity,
-  });
+  const { user } = useAuth();
+  return { data: user?.sessionTypes };
 };
 
 export const useAttendance = (id: string) => {

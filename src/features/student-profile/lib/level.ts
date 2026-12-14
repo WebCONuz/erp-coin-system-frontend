@@ -1,4 +1,4 @@
-import type { DashboardRewards } from "../types";
+import type { RewardLevels } from "../types";
 
 export interface StudentLevel {
   index: number;
@@ -15,7 +15,7 @@ const LEVEL_NAME_KEYS = ["seed", "sprout", "bush", "tree"] as const;
 
 /** Do'konda faol sovg'a bo'lmasa `null` qaytaradi. */
 export function buildStudentLevels(
-  rewards?: DashboardRewards | null,
+  rewards?: RewardLevels | null,
 ): StudentLevel[] | null {
   if (
     !rewards ||

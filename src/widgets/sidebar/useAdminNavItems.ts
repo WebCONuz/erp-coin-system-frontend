@@ -15,7 +15,6 @@ import {
 import { useTranslation } from "react-i18next";
 import { ROLES } from "@/assets/constants";
 import { useAuth } from "@/features/auth/hooks/useLogin";
-import { useAdminDashboard } from "@/features/dashboard/hooks";
 import { useCurrentTenant } from "@/features/tenants/hooks";
 
 export interface AdminNavItem {
@@ -31,12 +30,9 @@ export const useAdminNavItems = (): AdminNavItem[] => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { isLearningCenter } = useCurrentTenant();
-  const { data: dashboard } = useAdminDashboard();
 
-  // Admin harakatini kutayotgan xaridlar: tasdiqlash + topshirish.
-  const purchasesToHandle =
-    (dashboard?.needsAttention?.pendingPurchases ?? 0) +
-    (dashboard?.needsAttention?.approvedPurchases ?? 0);
+  // Admin harakatini kutayotgan xaridlar (tasdiqlash + topshirish) — `/auth/me` dan.
+  const purchasesToHandle = user?.badges?.purchasesToHandle ?? 0;
 
   const isMultiTenant =
     user?.role?.name === ROLES.SUPER_ADMIN ||

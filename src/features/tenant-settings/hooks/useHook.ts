@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ROLES } from "@/assets/constants";
 import { useAuth } from "@/features/auth/hooks/useLogin";
 import { TENANT_KEY } from "@/features/tenants/constants";
+import { authQueryKeys } from "@/features/auth/constants";
 import { tenantSettingsKeys } from "../constants";
 import { getTenantSettings, updateTenantSettings } from "../api";
 import type { UpdateTenantSettingsDto } from "../types";
@@ -35,6 +36,8 @@ export const useUpdateTenantSettings = () => {
       queryClient.invalidateQueries({
         queryKey: tenantSettingsKeys.settings(tenantId),
       });
+      // `activeTenant.timezone` / `teacherCoinLimit` — `/auth/me` da.
+      queryClient.invalidateQueries({ queryKey: authQueryKeys.getMe() });
     },
   });
 };
@@ -46,10 +49,10 @@ export const useUpdateTenantSettings = () => {
 export const useTeacherCoinLimit = () => {
   const { user } = useAuth();
   const isTeacher = user?.role?.name === ROLES.TEACHER;
-  const { data } = useTenantSettings(isTeacher);
 
+  // `GET /auth/me` → `activeTenant` dan (alohida `/tenant-settings` so'rovisiz).
   return {
     isTeacher,
-    limit: isTeacher ? (data?.teacherCoinLimit ?? null) : null,
+    limit: isTeacher ? (user?.activeTenant?.teacherCoinLimit ?? null) : null,
   };
 };

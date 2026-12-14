@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { authQueryKeys } from "@/features/auth/constants";
 import { tenantQueryKeys } from "../constants";
 import {
   createTenant,
@@ -50,6 +51,8 @@ export const useUpdateTenant = (id: string) => {
       queryClient.invalidateQueries({
         queryKey: tenantQueryKeys.allTenants(),
       });
+      // `activeTenant.type` / `name` — `/auth/me` da.
+      queryClient.invalidateQueries({ queryKey: authQueryKeys.getMe() });
     },
   });
 };

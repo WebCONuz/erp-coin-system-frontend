@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Gift, X } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DashboardTitle } from "@/components/shared/title";
-import { useAdminDashboard } from "@/features/dashboard/hooks";
+import { useAuth } from "@/features/auth/hooks/useLogin";
 import { ALL_PURCHASES, useFilter } from "../hooks";
 import { PURCHASE_STATUSES } from "../constants";
 import type { PurchaseStatus } from "../types";
@@ -19,11 +19,12 @@ export const PurchasesDataFilter = ({ rewardTitle }: Props) => {
   const rewardId = searchParams.get("rewardId");
   const { form } = useFilter();
   const currentTab = form.watch("status");
-  const { data: dashboard } = useAdminDashboard();
+  const { user } = useAuth();
 
+  // Tab sonlari — `/auth/me` → `badges` (dashboard bilan bir xil hisob).
   const counts: Partial<Record<PurchaseStatus, number>> = {
-    pending: dashboard?.needsAttention?.pendingPurchases,
-    approved: dashboard?.needsAttention?.approvedPurchases,
+    pending: user?.badges?.pendingPurchases,
+    approved: user?.badges?.approvedPurchases,
   };
 
   const tabs = [

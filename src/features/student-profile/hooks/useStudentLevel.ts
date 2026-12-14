@@ -1,13 +1,13 @@
 import { useMemo } from "react";
+import { useAuth } from "@/features/auth/hooks/useLogin";
 import { buildStudentLevels, getLevelProgress } from "../lib/level";
-import { useDashboard } from "./useDashboard";
 
-// Daraja chegaralari dashboard javobidagi `rewards` dan olinadi (so'rov
-// TanStack Query'da keshlanadi, shuning uchun sidebar/profil qayta yuklamaydi).
+// Daraja chegaralari `GET /auth/me` → `rewardLevels` dan olinadi (student
+// dashboard'idagi `rewards` bilan bir xil) — sidebar/profil alohida so'rov yubormaydi.
 // `progress: null` — do'konda faol sovg'a yo'q yoki ma'lumot hali kelmagan.
 export const useStudentLevel = (balance: number) => {
-  const { data, isLoading } = useDashboard();
-  const rewards = data?.rewards;
+  const { user, isLoading } = useAuth();
+  const rewards = user?.rewardLevels;
 
   const progress = useMemo(() => {
     const levels = buildStudentLevels(rewards);

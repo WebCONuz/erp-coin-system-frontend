@@ -13,7 +13,6 @@ import type {
   SessionItem,
   SessionRoster,
   SessionsResponse,
-  SessionTypeConfig,
   UnlockSessionResponse,
   UpdateSessionDto,
 } from "../types";
@@ -57,13 +56,6 @@ export const deleteSession = async ({
   const res = await request.delete<DeleteSessionResponse>(
     `${ENDPOINTS.SESSIONS}/${id}`,
     { params: keepCoins ? { keepCoins: true } : undefined },
-  );
-  return res.data;
-};
-
-export const getSessionTypes = async (): Promise<SessionTypeConfig[]> => {
-  const res = await request.get<SessionTypeConfig[]>(
-    `${ENDPOINTS.SESSIONS}/types`,
   );
   return res.data;
 };

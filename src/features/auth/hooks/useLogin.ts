@@ -1,5 +1,10 @@
 import { useCallback } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { t } from "i18next";
@@ -17,6 +22,12 @@ import {
   type RoleLike,
 } from "@/ustils";
 
+const ADMIN_ROLE_NAMES: string[] = [
+  ROLES.ADMIN,
+  ROLES.SUPER_ADMIN,
+  ROLES.CREATOR,
+];
+
 export const useAuth = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -31,7 +42,15 @@ export const useAuth = () => {
     queryKey: authQueryKeys.getMe(),
     queryFn: getMe,
     retry: false,
-    staleTime: 1000 * 60 * 15, // Ma'lumot 15 daqiqa "fresh"
+    // Admin rollari uchun `badges` (kutilayotgan xaridlar) tezroq yangilanishi
+    // kerak — 2 daqiqa; qolganlar uchun 15 daqiqa "fresh".
+    staleTime: (query) =>
+      ADMIN_ROLE_NAMES.includes(query.state.data?.role?.name ?? "")
+        ? 1000 * 60 * 2
+        : 1000 * 60 * 15,
+    // super_admin tenant almashtirganda (query hash o'zgaradi) yangi `me`
+    // kelguncha avvalgi user ko'rinib turadi — ProtectedRoute loader'ga tushmaydi.
+    placeholderData: keepPreviousData,
     enabled: !!isAuthenticated,
   });
 

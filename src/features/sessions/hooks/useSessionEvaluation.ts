@@ -4,10 +4,8 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { groupKeys } from "@/features/groups/constants";
 import { studentKeys } from "@/features/students/constants";
-import {
-  useTeacherCoinLimit,
-  useTenantSettings,
-} from "@/features/tenant-settings/hooks";
+import { useAuth } from "@/features/auth/hooks/useLogin";
+import { useTeacherCoinLimit } from "@/features/tenant-settings/hooks";
 import {
   getApiErrorData,
   isForbiddenError,
@@ -128,9 +126,9 @@ export const useSessionEvaluation = ({
   const saveAttendance = useSaveAttendance(session.id);
   const saveResults = useSaveResults(session.id);
 
-  // "Dars boshlandimi" — tenant timezone bo'yicha (backend ham shunday hisoblaydi).
-  const { data: tenantSettings } = useTenantSettings();
-  const hasStarted = hasSessionStarted(session, tenantSettings?.timezone);
+  // "Dars boshlandimi" — `/auth/me` → `activeTenant.timezone` bo'yicha.
+  const { user } = useAuth();
+  const hasStarted = hasSessionStarted(session, user?.activeTenant?.timezone);
 
   // Teacher uchun natija coini tenant limitidan oshmasin (bittasi oshsa butun so'rov rad etiladi).
   const { limit: teacherCoinLimit } = useTeacherCoinLimit();

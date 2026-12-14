@@ -1,6 +1,7 @@
 import { getApiErrorStatus } from "@/ustils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
+import { authQueryKeys } from "@/features/auth/constants";
 import { dashboardKeys } from "@/features/dashboard/constants";
 import { rewardKeys } from "@/features/market/constants";
 import { studentKeys } from "@/features/students/constants";
@@ -34,8 +35,11 @@ export const usePurchases = (
 export const useUpdatePurchaseStatus = () => {
   const queryClient = useQueryClient();
 
-  const invalidatePurchases = () =>
+  const invalidatePurchases = () => {
     queryClient.invalidateQueries({ queryKey: purchaseKeys.allPurchases() });
+    // Sidebar badge'i va Xaridlar tab sonlari — `/auth/me` → `badges`.
+    queryClient.invalidateQueries({ queryKey: authQueryKeys.getMe() });
+  };
 
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdatePurchaseStatusDto }) =>

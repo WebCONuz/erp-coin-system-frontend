@@ -12,7 +12,6 @@ export const sessionKeys = {
   oneSessionById: (id: string) => ["one-session-by-id", id],
   attendanceBySessionId: (id: string) => ["session-attendance", id],
   rosterBySessionId: (id: string) => ["session-roster", id],
-  sessionTypes: () => ["session-types"],
 } as const;
 
 /**
