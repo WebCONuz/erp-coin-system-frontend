@@ -22,9 +22,9 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   useSessionEvaluation,
-  useSessionRoomOptions,
   useUpdateSession,
 } from "@/features/sessions/hooks";
+import { useLookups } from "@/features/lookups/hooks";
 import { SessionEvaluationPanel } from "@/features/sessions/components";
 import type { SessionItem } from "@/features/sessions/types";
 import {
@@ -54,7 +54,7 @@ export const TeacherSessionForm = ({ session }: Props) => {
 
   const updateSession = useUpdateSession(session.id);
   const evaluation = useSessionEvaluation({ session, readOnly });
-  const { data: rooms } = useSessionRoomOptions();
+  const { data: rooms } = useLookups((d) => d.rooms);
 
   const [pendingValues, setPendingValues] =
     useState<TeacherSessionInfoFormValues | null>(null);
@@ -111,7 +111,7 @@ export const TeacherSessionForm = ({ session }: Props) => {
   };
 
   const roomOptions =
-    rooms?.data.map((r) => ({ value: r.id, label: r.name })) ?? [];
+    rooms?.map((r) => ({ value: r.id, label: r.name })) ?? [];
 
   const isSaving = updateSession.isPending || evaluation.isSaving;
 

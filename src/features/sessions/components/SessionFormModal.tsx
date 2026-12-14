@@ -32,12 +32,9 @@ import { API_ERROR_CODES, getApiErrorData, translateApiError } from "@/ustils";
 import { createSessionFormSchema, type SessionFormValues } from "../schema";
 import {
   useCreateSession,
-  useSessionGroupOptions,
-  useSessionRoomOptions,
-  useSessionSubjectOptions,
-  useSessionTeacherOptions,
   useSessionTypes,
 } from "../hooks";
+import { useLookups } from "@/features/lookups/hooks";
 import { getEvaluationModeOptions, getSessionTypeOptions } from "../constants";
 
 interface Props {
@@ -64,10 +61,7 @@ export const SessionFormModal = ({ open, onClose }: Props) => {
   const navigate = useNavigate();
   const createSession = useCreateSession();
 
-  const { data: groups } = useSessionGroupOptions(open);
-  const { data: rooms } = useSessionRoomOptions(open);
-  const { data: teachers } = useSessionTeacherOptions(open);
-  const { data: subjects } = useSessionSubjectOptions(open);
+  const { data: lookups } = useLookups((d) => d, { enabled: open });
   const { data: sessionTypes } = useSessionTypes();
 
   const sessionFormSchema = useMemo(() => createSessionFormSchema(t), [t]);
@@ -227,7 +221,7 @@ export const SessionFormModal = ({ open, onClose }: Props) => {
               name="groupId"
               label={t("common.group")}
               options={
-                groups?.data.map((g) => ({ value: g.id, label: g.name })) ?? []
+                lookups?.groups.map((g) => ({ value: g.id, label: g.name })) ?? []
               }
               placeholder={t("sessions.form.groupPlaceholder")}
             />
@@ -238,7 +232,8 @@ export const SessionFormModal = ({ open, onClose }: Props) => {
                 name="roomId"
                 label={t("common.room")}
                 options={
-                  rooms?.data.map((r) => ({ value: r.id, label: r.name })) ?? []
+                  lookups?.rooms.map((r) => ({ value: r.id, label: r.name })) ??
+                  []
                 }
                 placeholder={t("sessions.form.roomPlaceholder")}
               />
@@ -247,10 +242,10 @@ export const SessionFormModal = ({ open, onClose }: Props) => {
                 name="teacherId"
                 label={t("common.teacher")}
                 options={
-                  teachers?.data.map((tch) => ({
-                    value: tch.id,
-                    label: tch.fullName,
-                  })) ?? []
+                  lookups?.teachers
+                    .filter((tch) => tch.isActive)
+                    .map((tch) => ({ value: tch.id, label: tch.fullName })) ??
+                  []
                 }
                 placeholder={t("sessions.form.teacherPlaceholder")}
               />
@@ -261,7 +256,7 @@ export const SessionFormModal = ({ open, onClose }: Props) => {
               name="subjectId"
               label={t("sessions.subjectLabelOptional")}
               options={
-                subjects?.data.map((s) => ({
+                lookups?.subjects.map((s) => ({
                   value: s.id,
                   label: s.name,
                 })) ?? []

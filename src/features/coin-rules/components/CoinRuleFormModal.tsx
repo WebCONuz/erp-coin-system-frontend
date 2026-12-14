@@ -29,11 +29,8 @@ import {
 } from "@/components/controls";
 import { translateApiError } from "@/ustils";
 import { createCoinRuleFormSchema, type CoinRuleFormValues } from "../schema";
-import {
-  useActiveGroups,
-  useCreateCoinRule,
-  useUpdateCoinRule,
-} from "../hooks";
+import { useLookups } from "@/features/lookups/hooks";
+import { useCreateCoinRule, useUpdateCoinRule } from "../hooks";
 import {
   ALL_GROUPS_VALUE,
   COIN_RULE_AMOUNT_MAX,
@@ -74,10 +71,10 @@ export const CoinRuleFormModal = ({ open, onClose, mode, coinRule }: Props) => {
   const triggerTypeOptions = getTriggerTypeOptions(t);
   const sourceTypeOptions = getSourceTypeOptions(t);
 
-  const { data: groupsData } = useActiveGroups(open);
+  const { data: groups } = useLookups((d) => d.groups, { enabled: open });
   const groupOptions: IOption[] = [
     { value: ALL_GROUPS_VALUE, label: t("coinRules.allGroups") },
-    ...(groupsData?.data ?? []).map((group) => ({
+    ...(groups ?? []).map((group) => ({
       value: group.id,
       label: group.name,
     })),

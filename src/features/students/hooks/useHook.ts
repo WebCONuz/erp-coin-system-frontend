@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getAllGroups } from "@/features/groups/api";
 import { dashboardKeys } from "@/features/dashboard/constants";
 import { auditLogKeys } from "@/features/audit-logs/constants";
 import {
@@ -57,16 +56,6 @@ export const useStudents = (
   return useQuery({
     queryKey: studentKeys.allStudents(params),
     queryFn: () => getAllStudents(params),
-  });
-};
-
-// Guruhlar dropdown'i uchun — URL search paramlaridan mustaqil holda
-// to'liq faol guruhlar ro'yxatini oladi (useGroups() sahifaning o'z
-// filtr paramlarini o'qiydi, shu sababli bu yerda ishlatib bo'lmaydi).
-export const useStudentGroupOptions = () => {
-  return useQuery({
-    queryKey: ["student-filter-groups"],
-    queryFn: () => getAllGroups({ isActive: "true" }),
   });
 };
 

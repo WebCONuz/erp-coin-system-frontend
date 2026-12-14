@@ -25,7 +25,7 @@ import { EmptyState } from "@/components/shared/states";
 import { cn } from "@/lib/utils";
 import { subjectColor } from "@/lib/subject-color";
 import { formatLongDate } from "@/ustils";
-import { useGroups } from "@/features/groups/hooks";
+import { useLookups } from "@/features/lookups/hooks";
 import { useScheduleCalendar } from "../hooks";
 import type { CalendarDayEntry } from "../types";
 import { HolidayChip, SessionChip } from "./SessionChip";
@@ -80,7 +80,7 @@ export const MonthlyCalendar = ({
     t("plans.weekdayShort.saturday"),
     t("plans.weekdayShort.sunday"),
   ];
-  const { data: groups } = useGroups();
+  const { data: groups } = useLookups((d) => d.groups);
   const [internalGroupId, setInternalGroupId] = useState<string>("");
   const groupId = controlledGroupId ?? internalGroupId;
   const setGroupId = onGroupIdChange ?? setInternalGroupId;
@@ -107,8 +107,8 @@ export const MonthlyCalendar = ({
   const [pickedDay, setPickedDay] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!groupId && groups?.data.length) {
-      setGroupId(groups.data[0].id);
+    if (!groupId && groups?.length) {
+      setGroupId(groups[0].id);
     }
   }, [groupId, groups, setGroupId]);
 
@@ -136,7 +136,7 @@ export const MonthlyCalendar = ({
       : format(isSameMonth(now, monthStart) ? now : monthStart, "yyyy-MM-dd");
 
   const selectedGroupName =
-    groups?.data.find((g) => g.id === groupId)?.name ?? "";
+    groups?.find((g) => g.id === groupId)?.name ?? "";
 
   const openException = (dateKey: string, entry: CalendarDayEntry) =>
     setExceptionState({ open: true, dateKey, entry });
@@ -194,7 +194,7 @@ export const MonthlyCalendar = ({
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           {viewSwitcher}
           <GroupPicker
-            groups={groups?.data ?? []}
+            groups={groups ?? []}
             value={groupId}
             onChange={setGroupId}
             label={selectedGroupName || t("plans.selectGroup")}

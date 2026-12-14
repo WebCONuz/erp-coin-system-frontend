@@ -4,8 +4,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import { useActiveCoinRulesList } from "@/features/coin-rules/hooks";
 import { groupKeys } from "@/features/groups/constants";
+import { useLookups } from "@/features/lookups/hooks";
 import { useTeacherCoinLimit } from "@/features/tenant-settings/hooks";
 import { translateApiError } from "@/ustils";
 import { useBulkManualCoinTransaction, useApplyCoinRule } from "./useHook";
@@ -27,11 +27,14 @@ const emptyValues: BulkGiveCoinFormValues = {
 interface UseBulkGiveCoinFormOptions {
   groupId?: string;
   onSuccess?: () => void;
+  /** Modal ochiqligi — yopiq holatda coin qoidalari so'ralmaydi. */
+  enabled?: boolean;
 }
 
 export const useBulkGiveCoinForm = ({
   groupId,
   onSuccess,
+  enabled = true,
 }: UseBulkGiveCoinFormOptions = {}) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -54,16 +57,18 @@ export const useBulkGiveCoinForm = ({
 
   const mode = useWatch({ control: form.control, name: "mode" });
 
-  const { data: rulesData, isLoading: isRulesLoading } =
-    useActiveCoinRulesList();
+  const { data: coinRules, isLoading: isRulesLoading } = useLookups(
+    (d) => d.coinRules,
+    { enabled },
+  );
   const bulkManual = useBulkManualCoinTransaction();
   const applyRule = useApplyCoinRule();
 
   // Avtomatik qoidalar yo'qlama saqlanganda o'zi qo'llanadi — apply-rule ularni
   // rad etadi (400), shuning uchun ro'yxatda faqat qo'lda qo'llanadiganlar.
   const activeRules = useMemo(
-    () => (rulesData?.data ?? []).filter((r) => r.triggerType === "manual"),
-    [rulesData],
+    () => (coinRules ?? []).filter((r) => r.triggerType === "manual"),
+    [coinRules],
   );
   const isPending = bulkManual.isPending || applyRule.isPending;
 

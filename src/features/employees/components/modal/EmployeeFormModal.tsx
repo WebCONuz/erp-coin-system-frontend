@@ -9,7 +9,7 @@ import {
 import { Form } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { ControlledInput, ControlledSelect } from "@/components/controls";
-import { useRoles } from "@/features/roles/hooks";
+import { useLookups } from "@/features/lookups/hooks";
 import { useAuth } from "@/features/auth/hooks/useLogin";
 import { ROLES } from "@/assets/constants";
 import type { Employee } from "../../types";
@@ -29,17 +29,17 @@ export const EmployeeFormModal = ({ open, onClose, mode, employee }: Props) => {
     useCreateEditEmployee({ open, isEdit, onClose, employee });
 
   const { canManage } = useAuth();
-  const { data: roles, isLoading: isRolesLoading } = useRoles();
+  const { data: roles = [], isLoading: isRolesLoading } = useLookups(
+    (d) => d.roles,
+    { enabled: open },
+  );
   // Faqat o'zidan past darajadagi rolni tayinlash mumkin (admin → admin ni bera olmaydi).
-  const roleOptions =
-    roles?.data?.length && roles.data.length > 0
-      ? roles.data
-          .filter((item) => item.name !== ROLES.STUDENT && canManage(item))
-          .map((role) => ({
-            value: role.id,
-            label: role.displayName,
-          }))
-      : [];
+  const roleOptions = roles
+    .filter((item) => item.name !== ROLES.STUDENT && canManage(item))
+    .map((role) => ({
+      value: role.id,
+      label: role.displayName,
+    }));
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>

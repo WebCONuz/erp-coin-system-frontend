@@ -9,7 +9,7 @@ import {
   getUserConflictField,
 } from "@/ustils/username";
 import { ROLES } from "@/assets/constants";
-import { useRoles } from "@/features/roles/hooks";
+import { useLookups } from "@/features/lookups/hooks";
 import {
   createCreateStudentSchema,
   createEditStudentSchema,
@@ -36,9 +36,10 @@ export const useCreateEditStudent = ({
   const updateStudent = useUpdateStudent(student?.id ?? "");
   const isPending = createStudent.isPending || updateStudent.isPending;
 
-  const { data: roles } = useRoles();
-  const studentRoleId =
-    roles?.data.find((r) => r.name === ROLES.STUDENT)?.id ?? "";
+  const { data: studentRoleId = "" } = useLookups(
+    (d) => d.roles.find((r) => r.name === ROLES.STUDENT)?.id,
+    { enabled: open },
+  );
 
   const createStudentSchema = useMemo(
     () => createCreateStudentSchema(t),

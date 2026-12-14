@@ -26,12 +26,10 @@ import {
 } from "../schema";
 import {
   useSessionEvaluation,
-  useSessionRoomOptions,
-  useSessionSubjectOptions,
-  useSessionTeacherOptions,
   useSessionTypes,
   useUpdateSession,
 } from "../hooks";
+import { useLookups } from "@/features/lookups/hooks";
 import {
   getEvaluationModeOptions,
 } from "../constants";
@@ -57,9 +55,7 @@ export const SessionForm = ({ session }: Props) => {
   const { t } = useTranslation();
   const isLocked = session.isLocked;
   const updateSession = useUpdateSession(session.id);
-  const { data: rooms } = useSessionRoomOptions();
-  const { data: teachers } = useSessionTeacherOptions();
-  const { data: subjects } = useSessionSubjectOptions();
+  const { data: lookups } = useLookups((d) => d);
   const { data: sessionTypes } = useSessionTypes();
 
   const [confirmResave, setConfirmResave] = useState(false);
@@ -149,11 +145,14 @@ export const SessionForm = ({ session }: Props) => {
   };
 
   const roomOptions =
-    rooms?.data.map((r) => ({ value: r.id, label: r.name })) ?? [];
+    lookups?.rooms.map((r) => ({ value: r.id, label: r.name })) ?? [];
+  // Sessiya o'qituvchisi faqat faol teacher bo'lishi mumkin (aks holda 404).
   const teacherOptions =
-    teachers?.data.map((tch) => ({ value: tch.id, label: tch.fullName })) ?? [];
+    lookups?.teachers
+      .filter((tch) => tch.isActive)
+      .map((tch) => ({ value: tch.id, label: tch.fullName })) ?? [];
   const subjectOptions =
-    subjects?.data.map((s) => ({ value: s.id, label: s.name })) ?? [];
+    lookups?.subjects.map((s) => ({ value: s.id, label: s.name })) ?? [];
 
   const isSaving = updateSession.isPending || evaluation.isSaving;
 

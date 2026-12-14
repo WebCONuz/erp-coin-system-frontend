@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { ControlledSelect, type IOption } from "@/components/controls";
 import { Form } from "@/components/ui/form";
 import { ControlledSearch, ListToolbar } from "@/components/shared/toolbar";
-import { useRoles } from "@/features/roles/hooks";
+import { useLookups } from "@/features/lookups/hooks";
 import { ROLES } from "@/assets/constants";
 import { useFilter } from "../hooks";
 import { ALL_VALUE } from "../constants";
@@ -14,13 +14,13 @@ interface Props {
 export const EmployeeDataFilter = ({ onAdd }: Props) => {
   const { t } = useTranslation();
   const { form } = useFilter();
-  const { data: roles } = useRoles();
+  const { data: roles } = useLookups((d) => d.roles);
 
   const roleOptions: IOption[] = [
     { value: ALL_VALUE, label: t("employees.filter.allRoles") },
-    ...(roles?.data
+    ...(roles
       ?.filter((item) => item.name !== ROLES.STUDENT)
-      ?.map((r) => ({ value: r.id, label: r.displayName })) ?? []),
+      .map((r) => ({ value: r.id, label: r.displayName })) ?? []),
   ];
 
   return (

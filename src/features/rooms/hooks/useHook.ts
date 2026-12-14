@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { roomKeys } from "../constants";
+import { lookupKeys } from "@/features/lookups/constants";
 import { createRoom, deleteRoom, getAllRooms, updateRoom } from "../api";
 import type { CreateRoomDto, UpdateRoomDto } from "../types";
 
@@ -30,6 +31,7 @@ export const useCreateRoom = () => {
     mutationFn: (data: CreateRoomDto) => createRoom(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: roomKeys.allRooms() });
+      queryClient.invalidateQueries({ queryKey: lookupKeys.all() });
     },
   });
 };
@@ -41,6 +43,7 @@ export const useUpdateRoom = (id: string) => {
     mutationFn: (data: UpdateRoomDto) => updateRoom(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: roomKeys.allRooms() });
+      queryClient.invalidateQueries({ queryKey: lookupKeys.all() });
     },
   });
 };
@@ -52,6 +55,7 @@ export const useDeleteRoom = () => {
     mutationFn: (id: string) => deleteRoom(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: roomKeys.allRooms() });
+      queryClient.invalidateQueries({ queryKey: lookupKeys.all() });
     },
   });
 };

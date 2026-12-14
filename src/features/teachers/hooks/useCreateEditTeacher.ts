@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import { useRoles } from "@/features/roles/hooks";
+import { useLookups } from "@/features/lookups/hooks";
 import { useUsernameSuggestion } from "@/hooks";
 import {
   getApiErrorMessage,
@@ -42,8 +42,10 @@ export const useCreateEditTeacher = ({
   teacher,
 }: Props) => {
   const { t } = useTranslation();
-  const { data: roles } = useRoles();
-  const teacherRoleId = roles?.data.find((r) => r.name === ROLES.TEACHER)?.id;
+  const { data: teacherRoleId } = useLookups(
+    (d) => d.roles.find((r) => r.name === ROLES.TEACHER)?.id,
+    { enabled: open },
+  );
 
   const createTeacher = useCreateTeacher();
   const updateTeacher = useUpdateTeacher(teacher?.id ?? "");

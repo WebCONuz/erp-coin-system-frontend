@@ -5,6 +5,7 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { sessionKeys } from "@/features/sessions/constants";
+import { lookupKeys } from "@/features/lookups/constants";
 import { scheduleTemplateKeys } from "../constants";
 import {
   createException,
@@ -36,6 +37,8 @@ export const invalidateScheduleCaches = (queryClient: QueryClient) => {
   });
   queryClient.invalidateQueries({ queryKey: ["schedule-calendar"] });
   queryClient.invalidateQueries({ queryKey: sessionKeys.allSessions() });
+  // Teacher'ga yangi guruh biriktirilishi mumkin — `lookups.groups` o'zgaradi.
+  queryClient.invalidateQueries({ queryKey: lookupKeys.all() });
 };
 
 // ─── Schedule templates (Kanban) ─────────────────────────────────────────────

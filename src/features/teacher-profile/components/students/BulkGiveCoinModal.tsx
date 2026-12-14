@@ -65,7 +65,7 @@ export const BulkGiveCoinModal = ({
     isPending,
     submit,
     reset,
-  } = useBulkGiveCoinForm({ groupId });
+  } = useBulkGiveCoinForm({ groupId, enabled: open });
 
   const filteredStudents = useMemo(() => {
     if (!search.trim()) return students;

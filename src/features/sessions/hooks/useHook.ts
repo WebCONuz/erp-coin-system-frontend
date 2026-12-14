@@ -5,15 +5,12 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { getAllGroups } from "@/features/groups/api";
-import { getAllRooms } from "@/features/rooms/api";
-import { getAllSubjects } from "@/features/subjects/api";
-import { getAllTeachers } from "@/features/teachers/api/teachers.api";
 import { dashboardKeys } from "@/features/dashboard/constants";
 import { auditLogKeys } from "@/features/audit-logs/constants";
 import { studentSelfKeys } from "@/features/student-profile/constants";
 import { teacherSelfKeys } from "@/features/teacher-profile/constants";
 import { useAuth } from "@/features/auth/hooks/useLogin";
+import { lookupKeys } from "@/features/lookups/constants";
 import { sessionKeys } from "../constants";
 import {
   createSession,
@@ -74,6 +71,8 @@ export const useCreateSession = () => {
     mutationFn: (data: CreateSessionDto) => createSession(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: sessionKeys.allSessions() });
+      // Teacher'ga yangi guruh biriktirilishi mumkin — `lookups.groups` o'zgaradi.
+      queryClient.invalidateQueries({ queryKey: lookupKeys.all() });
     },
   });
 };
@@ -197,44 +196,3 @@ export const useUnlockSession = (id: string) => {
   });
 };
 
-// ─── Form lookups ─────────────────────────────────────────────────────────────
-// Fetched independently of the URL search params (the sessions page reuses
-// `page`/`groupId`/etc. for its own filters, which would otherwise leak into
-// these dropdown queries if we reused the groups/rooms/teachers page hooks).
-export const useSessionGroupOptions = (enabled: boolean = true) => {
-  return useQuery({
-    queryKey: ["session-form-groups"],
-    queryFn: () => getAllGroups({ isActive: "true" }),
-    enabled,
-  });
-};
-
-export const useSessionRoomOptions = (enabled: boolean = true) => {
-  return useQuery({
-    queryKey: ["session-form-rooms"],
-    queryFn: () => getAllRooms({ isActive: "true" }),
-    enabled,
-  });
-};
-
-// Formalarda sessiya o'qituvchisi faqat faol teacher bo'lishi mumkin (aks holda
-// 404). Filtrlarda (`activeOnly: false`) arxivdagilar ham — eski darslarini topish uchun.
-export const useSessionTeacherOptions = (
-  enabled: boolean = true,
-  activeOnly: boolean = true,
-) => {
-  return useQuery({
-    queryKey: ["session-form-teachers", { activeOnly }],
-    queryFn: () =>
-      getAllTeachers(activeOnly ? { isActive: "true" } : {}),
-    enabled,
-  });
-};
-
-export const useSessionSubjectOptions = (enabled: boolean = true) => {
-  return useQuery({
-    queryKey: ["session-form-subjects"],
-    queryFn: () => getAllSubjects({ isActive: "true", limit: "100" }),
-    enabled,
-  });
-};

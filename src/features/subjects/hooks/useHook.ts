@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { subjectKeys } from "../constants";
+import { lookupKeys } from "@/features/lookups/constants";
 import {
   createSubject,
   deleteSubject,
@@ -36,6 +37,7 @@ export const useCreateSubject = () => {
     mutationFn: (data: CreateSubjectDto) => createSubject(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: subjectKeys.allSubjects() });
+      queryClient.invalidateQueries({ queryKey: lookupKeys.all() });
     },
   });
 };
@@ -47,6 +49,7 @@ export const useUpdateSubject = (id: string) => {
     mutationFn: (data: UpdateSubjectDto) => updateSubject(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: subjectKeys.allSubjects() });
+      queryClient.invalidateQueries({ queryKey: lookupKeys.all() });
     },
   });
 };
@@ -58,6 +61,7 @@ export const useDeleteSubject = () => {
     mutationFn: (id: string) => deleteSubject(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: subjectKeys.allSubjects() });
+      queryClient.invalidateQueries({ queryKey: lookupKeys.all() });
     },
   });
 };

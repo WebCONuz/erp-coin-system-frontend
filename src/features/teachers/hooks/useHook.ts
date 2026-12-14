@@ -10,6 +10,7 @@ import {
   updateTeacher,
 } from "../api/teachers.api";
 import { teacherKeys } from "../constants";
+import { lookupKeys } from "@/features/lookups/constants";
 import type {
   ChangeTeacherPasswordDto,
   CreateTeacherDto,
@@ -58,6 +59,7 @@ export const useCreateTeacher = () => {
     mutationFn: (data: CreateTeacherDto) => createTeacher(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: teacherKeys.allTeachers() });
+      queryClient.invalidateQueries({ queryKey: lookupKeys.all() });
     },
   });
 };
@@ -69,6 +71,7 @@ export const useUpdateTeacher = (id: string) => {
     mutationFn: (data: UpdateTeacherDto) => updateTeacher(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: teacherKeys.allTeachers() });
+      queryClient.invalidateQueries({ queryKey: lookupKeys.all() });
       queryClient.invalidateQueries({
         queryKey: teacherKeys.oneTeacherById(id),
       });
@@ -83,6 +86,7 @@ export const useArchiveTeacher = () => {
     mutationFn: (id: string) => archiveTeacher(id),
     onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: teacherKeys.allTeachers() });
+      queryClient.invalidateQueries({ queryKey: lookupKeys.all() });
       queryClient.invalidateQueries({
         queryKey: teacherKeys.oneTeacherById(id),
       });
@@ -97,6 +101,7 @@ export const useRestoreTeacher = () => {
     mutationFn: (id: string) => restoreTeacher(id),
     onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: teacherKeys.allTeachers() });
+      queryClient.invalidateQueries({ queryKey: lookupKeys.all() });
       queryClient.invalidateQueries({
         queryKey: teacherKeys.oneTeacherById(id),
       });

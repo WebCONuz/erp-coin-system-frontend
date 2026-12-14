@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { getAllGroups } from "@/features/groups/api";
 import { coinRuleKeys } from "../constants";
+import { lookupKeys } from "@/features/lookups/constants";
 import {
   createCoinRule,
   deleteCoinRule,
@@ -10,16 +10,6 @@ import {
   updateCoinRule,
 } from "../api";
 import type { CreateCoinRuleDto, UpdateCoinRuleDto } from "../types";
-
-// Coin-rule sahifasidagi qidiruv/filtr URL parametrlaridan mustaqil holda
-// guruhlar ro'yxatini oladi (select uchun ishlatiladi).
-export const useActiveGroups = (enabled: boolean = true) => {
-  return useQuery({
-    queryKey: ["coin-rule-form-groups"],
-    queryFn: () => getAllGroups({ isActive: "true" }),
-    enabled,
-  });
-};
 
 export const useCoinRules = () => {
   const [searchParams] = useSearchParams();
@@ -39,17 +29,6 @@ export const useCoinRules = () => {
   });
 };
 
-// Bulk tanga berish formasi uchun â sahifa URL filtrlaridan mustaqil,
-// barcha faol qoidalarni oladi (select uchun ishlatiladi).
-export const useActiveCoinRulesList = (enabled: boolean = true) => {
-  const params = { isActive: "true", limit: "100" };
-  return useQuery({
-    queryKey: coinRuleKeys.allCoinRules(params),
-    queryFn: () => getAllCoinRules(params),
-    enabled,
-  });
-};
-
 export const useCoinRule = (id: string) => {
   return useQuery({
     queryKey: coinRuleKeys.oneCoinRuleById(id),
@@ -65,6 +44,7 @@ export const useCreateCoinRule = () => {
     mutationFn: (data: CreateCoinRuleDto) => createCoinRule(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: coinRuleKeys.allCoinRules() });
+      queryClient.invalidateQueries({ queryKey: lookupKeys.all() });
     },
   });
 };
@@ -76,6 +56,7 @@ export const useUpdateCoinRule = (id: string) => {
     mutationFn: (data: UpdateCoinRuleDto) => updateCoinRule(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: coinRuleKeys.allCoinRules() });
+      queryClient.invalidateQueries({ queryKey: lookupKeys.all() });
       queryClient.invalidateQueries({
         queryKey: coinRuleKeys.oneCoinRuleById(id),
       });
@@ -90,6 +71,7 @@ export const useDeleteCoinRule = () => {
     mutationFn: (id: string) => deleteCoinRule(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: coinRuleKeys.allCoinRules() });
+      queryClient.invalidateQueries({ queryKey: lookupKeys.all() });
     },
   });
 };

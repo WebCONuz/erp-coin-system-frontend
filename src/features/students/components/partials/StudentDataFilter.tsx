@@ -23,7 +23,8 @@ import { CoinIcon } from "@/components/shared/coin";
 import { Form } from "@/components/ui/form";
 import { ControlledInput, ControlledSelect } from "@/components/controls";
 import { cn } from "@/lib/utils";
-import { useStudentFilter, useStudentGroupOptions } from "../../hooks";
+import { useLookups } from "@/features/lookups/hooks";
+import { useStudentFilter } from "../../hooks";
 import type { StudentSortField } from "../../hooks/useFilter";
 import { TEXT_LIMITS } from "@/ustils/api-limits";
 
@@ -45,9 +46,9 @@ export const StudentDataFilter = ({
   const [searchParams] = useSearchParams();
   const { form, clearFilters, sortBy, sortOrder, toggleSort } =
     useStudentFilter();
-  const { data: groups } = useStudentGroupOptions();
+  const { data: groups } = useLookups((d) => d.groups);
   const groupOptions =
-    groups?.data.map((g) => ({ value: g.id, label: g.name })) ?? [];
+    groups?.map((g) => ({ value: g.id, label: g.name })) ?? [];
   const sortOptions: { field: StudentSortField; label: string }[] = [
     { field: "fullName", label: t("common.name") },
     { field: "coin", label: t("sessions.results.coin") },

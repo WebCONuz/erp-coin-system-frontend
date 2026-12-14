@@ -15,7 +15,7 @@ import {
 } from "@dnd-kit/core";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useGroups } from "@/features/groups/hooks";
+import { useLookups } from "@/features/lookups/hooks";
 import {
   useScheduleTemplates,
   useDeleteScheduleTemplate,
@@ -48,11 +48,11 @@ export const WeeklyKanban = ({
   const groupFilter = controlledGroupFilter ?? internalGroupFilter;
   const setGroupFilter = onGroupFilterChange ?? setInternalGroupFilter;
 
-  const { data: groups } = useGroups();
+  const { data: groups } = useLookups((d) => d.groups);
 
   useEffect(() => {
-    if (!groupFilter && groups?.data.length) {
-      setGroupFilter(groups.data[0].id);
+    if (!groupFilter && groups?.length) {
+      setGroupFilter(groups[0].id);
     }
   }, [groupFilter, groups, setGroupFilter]);
 
@@ -151,7 +151,7 @@ export const WeeklyKanban = ({
     );
   };
 
-  const selectedGroupName = groups?.data.find((g) => g.id === groupFilter)?.name;
+  const selectedGroupName = groups?.find((g) => g.id === groupFilter)?.name;
 
   return (
     <section
@@ -168,7 +168,7 @@ export const WeeklyKanban = ({
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           {viewSwitcher}
           <GroupPicker
-            groups={groups?.data ?? []}
+            groups={groups ?? []}
             value={groupFilter}
             onChange={setGroupFilter}
             label={selectedGroupName ?? t("plans.selectGroup")}

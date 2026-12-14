@@ -7,11 +7,8 @@ import {
   CoinRuleCard,
   CoinRuleFormModal,
 } from "@/features/coin-rules/components";
-import {
-  useActiveGroups,
-  useCoinRules,
-  useDeleteCoinRule,
-} from "@/features/coin-rules/hooks";
+import { useCoinRules, useDeleteCoinRule } from "@/features/coin-rules/hooks";
+import { useLookups } from "@/features/lookups/hooks";
 import type { CoinRule } from "@/features/coin-rules/types";
 import { useSearchParams } from "react-router-dom";
 import { Plus, Scale } from "lucide-react";
@@ -28,7 +25,7 @@ const ReasonsPage = () => {
   const direction = searchParams.get("direction");
   const isFiltered =
     !!searchParams.get("search") || (!!direction && direction !== "all");
-  const { data: groupsData } = useActiveGroups();
+  const { data: groups } = useLookups((d) => d.groups);
   const pagination = usePagination({ totalItems: coinRules?.meta?.total || 0 });
 
   const deleteCoinRule = useDeleteCoinRule();
@@ -38,9 +35,9 @@ const ReasonsPage = () => {
 
   const groupNameById = useMemo(() => {
     const map = new Map<string, string>();
-    (groupsData?.data ?? []).forEach((group) => map.set(group.id, group.name));
+    (groups ?? []).forEach((group) => map.set(group.id, group.name));
     return map;
-  }, [groupsData]);
+  }, [groups]);
 
   const handleCreate = () => {
     setEditingRule(null);

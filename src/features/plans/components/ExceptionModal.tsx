@@ -25,10 +25,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { ControlledSelect } from "@/components/controls";
 import { translateApiError } from "@/ustils";
-import {
-  useSessionRoomOptions,
-  useSessionTeacherOptions,
-} from "@/features/sessions/hooks";
+import { useLookups } from "@/features/lookups/hooks";
 import { notifySessionSync } from "../lib/session-sync";
 import {
   createCancelExceptionFormSchema,
@@ -81,8 +78,7 @@ export const ExceptionModal = ({ open, onClose, dateKey, entry }: Props) => {
   const createException = useCreateException(entry?.template.id ?? "");
   const updateException = useUpdateException();
   const deleteException = useDeleteException();
-  const { data: rooms } = useSessionRoomOptions(open);
-  const { data: teachers } = useSessionTeacherOptions(open);
+  const { data: lookups } = useLookups((d) => d, { enabled: open });
   const isPending =
     createException.isPending ||
     updateException.isPending ||
@@ -203,9 +199,11 @@ export const ExceptionModal = ({ open, onClose, dateKey, entry }: Props) => {
   };
 
   const roomOptions =
-    rooms?.data.map((r) => ({ value: r.id, label: r.name })) ?? [];
+    lookups?.rooms.map((r) => ({ value: r.id, label: r.name })) ?? [];
   const teacherOptions =
-    teachers?.data.map((tch) => ({ value: tch.id, label: tch.fullName })) ?? [];
+    lookups?.teachers
+      .filter((tch) => tch.isActive)
+      .map((tch) => ({ value: tch.id, label: tch.fullName })) ?? [];
 
   const handleRevert = () => {
     if (!entry?.exception) return;

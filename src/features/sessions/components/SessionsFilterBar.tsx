@@ -9,12 +9,8 @@ import {
   ControlledSelect,
   type IOption,
 } from "@/components/controls";
-import {
-  useFilter,
-  useSessionGroupOptions,
-  useSessionTeacherOptions,
-  useSessionTypes,
-} from "../hooks";
+import { useLookups } from "@/features/lookups/hooks";
+import { useFilter, useSessionTypes } from "../hooks";
 import { ALL_VALUE, getIsCheckedOptions, getSessionTypeOptions } from "../constants";
 
 interface Props {
@@ -30,19 +26,19 @@ export const SessionsFilterBar = ({
 }: Props) => {
   const { t } = useTranslation();
   const { form } = useFilter();
-  const { data: groups } = useSessionGroupOptions();
-  const { data: teachers } = useSessionTeacherOptions(true, false);
+  const { data: lookups } = useLookups((d) => d);
   const { data: sessionTypes } = useSessionTypes();
   const sessionType = form.watch("sessionType");
 
   const groupOptions: IOption[] = [
     { value: ALL_VALUE, label: t("sessions.filter.allGroups") },
-    ...(groups?.data ?? []).map((g) => ({ value: g.id, label: g.name })),
+    ...(lookups?.groups ?? []).map((g) => ({ value: g.id, label: g.name })),
   ];
 
   const teacherOptions: IOption[] = [
     { value: ALL_VALUE, label: t("sessions.filter.allTeachers") },
-    ...(teachers?.data ?? []).map((tch) => ({
+    // Arxivdagi o'qituvchilar ham — ularning eski darslarini topish uchun.
+    ...(lookups?.teachers ?? []).map((tch) => ({
       value: tch.id,
       label: tch.fullName,
     })),

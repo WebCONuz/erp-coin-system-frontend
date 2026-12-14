@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
+import { lookupKeys } from "@/features/lookups/constants";
 import { courseKeys, groupKeys } from "../constants";
 import {
   getAllCourses,
@@ -39,6 +40,7 @@ export const useCreateCourse = () => {
     mutationFn: (data: CreateCourseDto) => createCourse(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: courseKeys.allCourses() });
+      queryClient.invalidateQueries({ queryKey: lookupKeys.all() });
     },
   });
 };
@@ -50,6 +52,7 @@ export const useUpdateCourse = (courseId: string) => {
     mutationFn: (data: UpdateCourseDto) => updateCourse(courseId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: courseKeys.allCourses() });
+      queryClient.invalidateQueries({ queryKey: lookupKeys.all() });
       queryClient.invalidateQueries({
         queryKey: courseKeys.oneCourseById(courseId),
       });
@@ -64,6 +67,7 @@ export const useDeleteCourse = () => {
     mutationFn: (courseId: string) => deleteCourse(courseId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: courseKeys.allCourses() });
+      queryClient.invalidateQueries({ queryKey: lookupKeys.all() });
     },
   });
 };
@@ -98,6 +102,7 @@ export const useCreateGroup = () => {
     mutationFn: (data: CreateGroupDto) => createGroup(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: groupKeys.allGroups() });
+      queryClient.invalidateQueries({ queryKey: lookupKeys.all() });
     },
   });
 };
@@ -109,6 +114,7 @@ export const useUpdateGroup = (groupId: string) => {
     mutationFn: (data: UpdateGroupDto) => updateGroup(groupId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: groupKeys.allGroups() });
+      queryClient.invalidateQueries({ queryKey: lookupKeys.all() });
       queryClient.invalidateQueries({
         queryKey: groupKeys.oneGroupById(groupId),
       });

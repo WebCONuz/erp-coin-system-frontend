@@ -24,9 +24,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
 import { createGroupFormSchema, type GroupFormValues } from "../../schema";
-import { useCourses, useCreateGroup, useUpdateGroup } from "../../hooks";
+import { useCreateGroup, useUpdateGroup } from "../../hooks";
 
-import { useTeachers } from "@/features/teachers/hooks";
+import { useLookups } from "@/features/lookups/hooks";
 import type { GroupDetail, GroupItem } from "../../types";
 import { ControlledSelect } from "@/components/controls";
 
@@ -46,11 +46,13 @@ export const GroupFormModal = ({
   const isEdit = mode === "edit";
   const { t } = useTranslation();
 
-  const { data: courses, isLoading: isCoursesLoading } = useCourses();
+  const { data: lookups, isLoading: isLookupsLoading } = useLookups(
+    (d) => d,
+    { enabled: open },
+  );
+  const courses = lookups?.courses ?? [];
   // Guruh o'qituvchisi faqat faol teacher bo'lishi mumkin (aks holda 404).
-  const { data: teachers, isLoading: isTeachersLoading } = useTeachers({
-    isActive: "true",
-  });
+  const teachers = lookups?.teachers.filter((tch) => tch.isActive) ?? [];
 
   const createGroup = useCreateGroup();
   const updateGroup = useUpdateGroup(group?.id ?? "");
@@ -168,15 +170,11 @@ export const GroupFormModal = ({
                   name="courseId"
                   label={t("courses.title")}
                   control={form.control}
-                  options={
-                    courses && courses.data.length
-                      ? courses.data.map((item) => ({
-                          label: item.title,
-                          value: item.id,
-                        }))
-                      : []
-                  }
-                  isLoading={isCoursesLoading}
+                  options={courses.map((item) => ({
+                    label: item.title,
+                    value: item.id,
+                  }))}
+                  isLoading={isLookupsLoading}
                   placeholder={t("groups.form.course_placeholder")}
                 />
               </div>
@@ -185,15 +183,11 @@ export const GroupFormModal = ({
                   name="teacherId"
                   label={t("common.teacher")}
                   control={form.control}
-                  options={
-                    teachers && teachers.data.length
-                      ? teachers.data.map((item) => ({
-                          label: item.fullName,
-                          value: item.id,
-                        }))
-                      : []
-                  }
-                  isLoading={isTeachersLoading}
+                  options={teachers.map((item) => ({
+                    label: item.fullName,
+                    value: item.id,
+                  }))}
+                  isLoading={isLookupsLoading}
                   placeholder={t("groups.form.teacher_placeholder")}
                 />
               </div>

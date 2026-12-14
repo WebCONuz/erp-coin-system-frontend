@@ -25,10 +25,7 @@ import { getTemplateFormSchema, type TemplateFormValues } from "../schema";
 import { useCreateScheduleTemplate, useUpdateScheduleTemplate } from "../hooks";
 import { GROUP_TEACHER_VALUE, getWeekdayLabels } from "../constants";
 import { WEEKDAYS, type ScheduleTemplate, type Weekday } from "../types";
-import { useGroups } from "@/features/groups/hooks";
-import { useRooms } from "@/features/rooms/hooks";
-import { useTeachers } from "@/features/teachers/hooks";
-import { useSubjects } from "@/features/subjects/hooks";
+import { useLookups } from "@/features/lookups/hooks";
 import { useCurrentTenant } from "@/features/tenants/hooks";
 import { ControlledDatePicker, ControlledSelect } from "@/components/controls";
 import { translateApiError } from "@/ustils";
@@ -61,11 +58,12 @@ export const TemplateFormModal = ({
   const updateTemplate = useUpdateScheduleTemplate(template?.id ?? "");
   const isPending = createTemplate.isPending || updateTemplate.isPending;
 
-  const { data: groups } = useGroups();
-  const { data: rooms } = useRooms();
+  const { data: lookups } = useLookups((d) => d, { enabled: open });
+  const groups = lookups?.groups ?? [];
+  const rooms = lookups?.rooms ?? [];
+  const subjects = lookups?.subjects ?? [];
   // Shablon o'qituvchisi faqat faol teacher (guruh/sessiya bilan bir xil qoida).
-  const { data: teachers } = useTeachers({ isActive: "true" });
-  const { data: subjects } = useSubjects();
+  const teachers = lookups?.teachers.filter((tch) => tch.isActive) ?? [];
   const { isLearningCenter } = useCurrentTenant();
   const showSubject = !isLearningCenter;
   const WEEKDAY_LABELS = getWeekdayLabels(t);
@@ -175,9 +173,10 @@ export const TemplateFormModal = ({
     : lockGroup
       ? presetGroupId
       : watchedGroupId;
-  const groupDefaultTeacherName = groups?.data.find(
-    (g) => g.id === activeGroupId,
-  )?.teacher?.fullName;
+  const groupTeacherId = groups.find((g) => g.id === activeGroupId)?.teacherId;
+  const groupDefaultTeacherName = lookups?.teachers.find(
+    (tch) => tch.id === groupTeacherId,
+  )?.fullName;
 
   const teacherOptions = [
     {
@@ -188,8 +187,7 @@ export const TemplateFormModal = ({
           })
         : t("plans.templateForm.groupTeacherOption"),
     },
-    ...(teachers?.data.map((tch) => ({ label: tch.fullName, value: tch.id })) ??
-      []),
+    ...teachers.map((tch) => ({ label: tch.fullName, value: tch.id })),
   ];
 
   return (
@@ -231,7 +229,7 @@ export const TemplateFormModal = ({
                 <div className="mt-1.5 rounded-md border border-border bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
                   {isEdit
                     ? (template?.group.name ?? "—")
-                    : (groups?.data.find((g) => g.id === presetGroupId)?.name ??
+                    : (groups.find((g) => g.id === presetGroupId)?.name ??
                       "—")}
                 </div>
               </div>
@@ -240,14 +238,10 @@ export const TemplateFormModal = ({
                 name="groupId"
                 label={t("common.group")}
                 control={form.control}
-                options={
-                  groups?.data && groups.data.length > 0
-                    ? groups.data.map((item) => ({
-                        label: item.name,
-                        value: item.id,
-                      }))
-                    : []
-                }
+                options={groups.map((item) => ({
+                  label: item.name,
+                  value: item.id,
+                }))}
                 placeholder={t("sessions.form.groupPlaceholder")}
               />
             )}
@@ -256,14 +250,10 @@ export const TemplateFormModal = ({
               name="roomId"
               label={t("common.room")}
               control={form.control}
-              options={
-                rooms?.data && rooms?.data.length > 0
-                  ? rooms?.data.map((item) => ({
-                      label: item.name,
-                      value: item.id,
-                    }))
-                  : []
-              }
+              options={rooms.map((item) => ({
+                label: item.name,
+                value: item.id,
+              }))}
               placeholder={t("sessions.form.roomPlaceholder")}
             />
 
@@ -281,12 +271,10 @@ export const TemplateFormModal = ({
                 label={t("common.subject")}
                 required
                 control={form.control}
-                options={
-                  subjects?.data.map((item) => ({
-                    label: item.name,
-                    value: item.id,
-                  })) ?? []
-                }
+                options={subjects.map((item) => ({
+                  label: item.name,
+                  value: item.id,
+                }))}
                 placeholder={t("sessions.form.subjectPlaceholder")}
               />
             )}
