@@ -5,17 +5,16 @@ import { TrendLineChart, CoinFlowTrendChart } from "@/components/shared/charts";
 import { Panel } from "@/components/shared/panel";
 import { CoinAmount } from "@/components/shared/coin";
 import { EmptyState } from "@/components/shared/states";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useGroupStats } from "../../hooks";
+import type { GroupStats } from "../../types";
 
 interface StudentBalanceProps {
-  groupId: string;
+  /** `GET /groups/:id?include=stats` → `stats` (guruh bilan birga keladi). */
+  stats?: GroupStats;
 }
 
 /** Guruh statistikasi: o'rtacha balans trendi va haftalik faollik. */
-export const StudentBalance = ({ groupId }: StudentBalanceProps) => {
+export const StudentBalance = ({ stats }: StudentBalanceProps) => {
   const { t } = useTranslation();
-  const { data: stats, isLoading } = useGroupStats(groupId);
 
   const hasAvgTrend = !!stats?.avgBalance.trend.length;
   const hasActivityTrend = !!stats?.weeklyActivity.trend.length;
@@ -25,22 +24,16 @@ export const StudentBalance = ({ groupId }: StudentBalanceProps) => {
       <Panel
         title={t("groups.balance.avgTitle")}
         action={
-          isLoading ? (
-            <Skeleton className="h-6 w-14" />
-          ) : (
-            stats && (
-              <CoinAmount
-                value={Math.round(stats.avgBalance.current)}
-                size="md"
-                className="text-base"
-              />
-            )
+          stats && (
+            <CoinAmount
+              value={Math.round(stats.avgBalance.current)}
+              size="md"
+              className="text-base"
+            />
           )
         }
       >
-        {isLoading ? (
-          <Skeleton className="h-44 rounded-xl" />
-        ) : hasAvgTrend ? (
+        {hasAvgTrend ? (
           <TrendLineChart
             data={stats!.avgBalance.trend}
             xKey="date"
@@ -65,9 +58,7 @@ export const StudentBalance = ({ groupId }: StudentBalanceProps) => {
       </Panel>
 
       <Panel title={t("groups.balance.activityTitle")}>
-        {isLoading ? (
-          <Skeleton className="h-44 rounded-xl" />
-        ) : hasActivityTrend ? (
+        {hasActivityTrend ? (
           <CoinFlowTrendChart
             data={stats!.weeklyActivity.trend}
             earnedLabel={t("admin.dashboard.coinEconomy.earned")}

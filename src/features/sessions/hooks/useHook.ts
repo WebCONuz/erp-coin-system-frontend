@@ -77,6 +77,12 @@ export const useCreateSession = () => {
   });
 };
 
+// Sessiya detali sahifasi `roster.session` dan o'qiydi — ikkala kesh ham yangilanadi.
+const invalidateSessionDetail = (queryClient: QueryClient, id: string) => {
+  queryClient.invalidateQueries({ queryKey: sessionKeys.oneSessionById(id) });
+  queryClient.invalidateQueries({ queryKey: sessionKeys.rosterBySessionId(id) });
+};
+
 export const useUpdateSession = (id: string) => {
   const queryClient = useQueryClient();
 
@@ -84,9 +90,7 @@ export const useUpdateSession = (id: string) => {
     mutationFn: (data: UpdateSessionDto) => updateSession(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: sessionKeys.allSessions() });
-      queryClient.invalidateQueries({
-        queryKey: sessionKeys.oneSessionById(id),
-      });
+      invalidateSessionDetail(queryClient, id);
     },
   });
 };
@@ -104,8 +108,7 @@ const invalidateAfterEvaluation = (queryClient: QueryClient, id: string) => {
   queryClient.invalidateQueries({
     queryKey: sessionKeys.attendanceBySessionId(id),
   });
-  queryClient.invalidateQueries({ queryKey: sessionKeys.rosterBySessionId(id) });
-  queryClient.invalidateQueries({ queryKey: sessionKeys.oneSessionById(id) });
+  invalidateSessionDetail(queryClient, id);
   queryClient.invalidateQueries({ queryKey: sessionKeys.allSessions() });
   invalidateCoinDashboards(queryClient);
   // Coin o'zgarsa sessiya bo'yicha audit yozuvi qo'shiladi (`entityType: Session`).
@@ -126,7 +129,6 @@ export const useDeleteSession = () => {
   });
 };
 
-/** Tur → rejim konfiguratsiyasi deyarli o'zgarmaydi, shuning uchun bir marta olinadi. */
 // Sessiya turlari `GET /auth/me` → `sessionTypes` da keladi (alohida so'rovsiz).
 // Interfeys useQuery'ga o'xshash ({ data }) qoldirilgan.
 export const useSessionTypes = () => {
@@ -142,10 +144,21 @@ export const useAttendance = (id: string) => {
   });
 };
 
+/**
+ * Roster javobidagi `session` — `GET /sessions/:id` bilan bir xil to'liq obyekt.
+ * Sessiya detali sahifasi faqat shu so'rovni yuboradi; kelgan sessiya
+ * `useSession` keshiga ham yoziladi (u ishlatilgan joylar qayta so'ramaydi).
+ */
 export const useSessionRoster = (id: string) => {
+  const queryClient = useQueryClient();
+
   return useQuery({
     queryKey: sessionKeys.rosterBySessionId(id),
-    queryFn: () => getSessionRoster(id),
+    queryFn: async () => {
+      const roster = await getSessionRoster(id);
+      queryClient.setQueryData(sessionKeys.oneSessionById(id), roster.session);
+      return roster;
+    },
     enabled: !!id,
   });
 };
@@ -174,9 +187,7 @@ export const useLockSession = (id: string) => {
   return useMutation({
     mutationFn: () => lockSession(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: sessionKeys.oneSessionById(id),
-      });
+      invalidateSessionDetail(queryClient, id);
       queryClient.invalidateQueries({ queryKey: sessionKeys.allSessions() });
     },
   });
@@ -188,9 +199,7 @@ export const useUnlockSession = (id: string) => {
   return useMutation({
     mutationFn: () => unlockSession(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: sessionKeys.oneSessionById(id),
-      });
+      invalidateSessionDetail(queryClient, id);
       queryClient.invalidateQueries({ queryKey: sessionKeys.allSessions() });
     },
   });

@@ -31,7 +31,10 @@ const GroupDetail = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
 
-  const { data: group, isLoading, isError } = useGroup(id!);
+  // Statistika guruh bilan bitta so'rovda keladi (`?include=stats`).
+  const { data: group, isLoading, isError } = useGroup(id!, {
+    includeStats: true,
+  });
   const {
     data: sessions,
     isLoading: isSessionLoading,
@@ -82,7 +85,7 @@ const GroupDetail = () => {
           isFull={isFull}
           setIsAddStudentOpen={setIsAddStudentOpen}
         />
-        <StudentBalance groupId={group.id} />
+        <StudentBalance stats={group.stats} />
       </div>
 
       {/* Bu guruh uchun yaratilgan sessiyalar */}

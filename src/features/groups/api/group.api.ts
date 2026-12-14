@@ -8,7 +8,6 @@ import type {
   GroupDetail,
   GroupItem,
   GroupResponse,
-  GroupStats,
   UpdateGroupDto,
   UpdateResponse,
 } from "../types";
@@ -38,16 +37,14 @@ export const updateGroup = async (
   return response.data;
 };
 
-export const getGroupById = async (groupId: string): Promise<GroupDetail> => {
+/** `includeStats` — javobga `stats` qo'shiladi (`GET /groups/:id/stats` bilan bir xil). */
+export const getGroupById = async (
+  groupId: string,
+  options?: { includeStats?: boolean },
+): Promise<GroupDetail> => {
   const response = await request.get<GroupDetail>(
     `${ENDPOINTS.GROUPS}/${groupId}`,
-  );
-  return response.data;
-};
-
-export const getGroupStats = async (groupId: string): Promise<GroupStats> => {
-  const response = await request.get<GroupStats>(
-    `${ENDPOINTS.GROUPS}/${groupId}/stats`,
+    { params: { include: options?.includeStats ? "stats" : undefined } },
   );
   return response.data;
 };

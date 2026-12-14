@@ -156,6 +156,13 @@ export interface CalendarDayEntry {
 
 export type CalendarResponse = Record<string, CalendarDayEntry[]>;
 
+/** Kalendar + backend qaysi guruh uchun qaytargani (`X-Calendar-Group-Id`). */
+export interface ScheduleCalendarResult {
+  calendar: CalendarResponse;
+  /** Tenantda (yoki teacherda) faol guruh bo'lmasa `null`. */
+  groupId: string | null;
+}
+
 // ─── Generate sessions (POST /api/schedule-templates/generate-sessions) ─────
 export interface GenerateSessionsDto {
   groupId: string;

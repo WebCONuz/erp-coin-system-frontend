@@ -106,20 +106,26 @@ export const MonthlyCalendar = ({
   }>({ open: false, dateKey: "", entry: null });
   const [pickedDay, setPickedDay] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!groupId && groups?.length) {
-      setGroupId(groups[0].id);
-    }
-  }, [groupId, groups, setGroupId]);
 
   const year = getYear(viewDate);
   const month = getMonth(viewDate) + 1;
 
-  const { data: calendarData, isLoading } = useScheduleCalendar({
+  const { data: calendarResult, isLoading } = useScheduleCalendar({
     groupId,
     year,
     month,
   });
+  const calendarData = calendarResult?.calendar;
+  // Guruh tanlanmagan bo'lsa — backend tanlagan guruh (`X-Calendar-Group-Id`).
+  const activeGroupId = groupId || calendarResult?.groupId || "";
+
+  // Backend tanlagan guruhni select va URL (?groupId=) ga yozamiz; kesh
+  // `useScheduleCalendar` ichida to'ldirilgan, qayta so'rov ketmaydi.
+  useEffect(() => {
+    if (!groupId && calendarResult?.groupId) {
+      setGroupId(calendarResult.groupId);
+    }
+  }, [groupId, calendarResult, setGroupId]);
 
   const monthStart = startOfMonth(viewDate);
   const monthEnd = endOfMonth(viewDate);
@@ -136,7 +142,7 @@ export const MonthlyCalendar = ({
       : format(isSameMonth(now, monthStart) ? now : monthStart, "yyyy-MM-dd");
 
   const selectedGroupName =
-    groups?.find((g) => g.id === groupId)?.name ?? "";
+    groups?.find((g) => g.id === activeGroupId)?.name ?? "";
 
   const openException = (dateKey: string, entry: CalendarDayEntry) =>
     setExceptionState({ open: true, dateKey, entry });
@@ -195,13 +201,13 @@ export const MonthlyCalendar = ({
           {viewSwitcher}
           <GroupPicker
             groups={groups ?? []}
-            value={groupId}
+            value={activeGroupId}
             onChange={setGroupId}
             label={selectedGroupName || t("plans.selectGroup")}
           />
           {hasAction && (
             <Button
-              disabled={!groupId}
+              disabled={!activeGroupId}
               onClick={() => setGenerateOpen(true)}
               className="h-9 shrink-0 gap-2"
             >
@@ -217,16 +223,16 @@ export const MonthlyCalendar = ({
         </div>
       </div>
 
-      {!groupId ? (
-        <EmptyState icon={CalendarDays} title={t("plans.selectGroupToView")} />
-      ) : isLoading ? (
+      {isLoading ? (
         <div
           aria-busy="true"
           className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]"
         >
           <Skeleton className="h-112 rounded-xl" />
-          <Skeleton className="hidden h-[112 rounded-xl xl:block" />
+          <Skeleton className="hidden h-112 rounded-xl xl:block" />
         </div>
+      ) : !activeGroupId ? (
+        <EmptyState icon={CalendarDays} title={t("plans.selectGroupToView")} />
       ) : (
         <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
           {/* Oy to'ri */}
@@ -421,7 +427,7 @@ export const MonthlyCalendar = ({
       <GenerateSessionsModal
         open={generateOpen}
         onClose={() => setGenerateOpen(false)}
-        groupId={groupId}
+        groupId={activeGroupId}
         groupName={selectedGroupName}
       />
     </section>

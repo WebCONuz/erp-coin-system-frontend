@@ -33,4 +33,8 @@ export interface MyGroupItem {
   course: { id: string; title: string };
   teacher: { id: string; fullName: string; phone: string };
   _count: { students: number };
+  /** Guruh bo'yicha statistika (oy — tenant timezone'i, davomat — oxirgi 30 kun). */
+  stats: MyGroupStats;
+  /** Eng yaqin hali tugamagan dars (muddat cheklovisiz); yo'q bo'lsa `null`. */
+  nextSession: MyGroupNextSession | null;
 }

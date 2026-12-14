@@ -2,16 +2,16 @@ import { Link } from "react-router-dom";
 import { Gift } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { useRewards } from "@/features/market/hooks";
+import { useDashboard } from "../../hooks/useDashboard";
 
-/** Eng arzon faol sovg'a — keyingi maqsad sifatida. */
+/**
+ * Eng arzon faol sovg'a — keyingi maqsad sifatida. Dashboard javobidagi
+ * `rewards.cheapest` dan olinadi (keshda — butun `/rewards` yuklanmaydi).
+ */
 export const WeeklyOfferCard = () => {
   const { t } = useTranslation();
-  const { data } = useRewards();
-  const rewards = (data?.data ?? []).filter((r) => r.isActive !== false);
-  const featured = rewards.length
-    ? [...rewards].sort((a, b) => a.coinPrice - b.coinPrice)[0]
-    : null;
+  const { data } = useDashboard();
+  const featured = data?.rewards.cheapest;
 
   if (!featured) return null;
 

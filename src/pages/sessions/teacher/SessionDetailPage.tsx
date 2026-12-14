@@ -4,20 +4,22 @@ import { CalendarX2 } from "lucide-react";
 import { BackListButton } from "@/components/shared/back";
 import { EmptyState, ErrorState } from "@/components/shared/states";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useSession } from "@/features/sessions/hooks";
+import { useSessionRoster } from "@/features/sessions/hooks";
 import { SessionHeader } from "@/features/sessions/components";
 import { TeacherSessionForm } from "@/features/teacher-profile/components/sessions";
 
 const SessionDetailPage = () => {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
+  // Bitta so'rov: roster javobida to'liq sessiya ham keladi.
   const {
-    data: session,
+    data: roster,
     isLoading,
     isError,
     refetch,
     isFetching,
-  } = useSession(id ?? "");
+  } = useSessionRoster(id ?? "");
+  const session = roster?.session;
 
   return (
     <div className="space-y-4 sm:space-y-5">

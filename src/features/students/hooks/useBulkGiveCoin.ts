@@ -99,8 +99,8 @@ export const useBulkGiveCoinForm = ({
   // o'qiydi, shuning uchun faqat statistikani emas, shuni ham tozalash kerak.
   const invalidateGroupCaches = () => {
     if (!groupId) return;
+    // `?include=stats` bilan statistika ham shu kesh ichida yangilanadi.
     queryClient.invalidateQueries({ queryKey: groupKeys.oneGroupById(groupId) });
-    queryClient.invalidateQueries({ queryKey: groupKeys.groupStats(groupId) });
   };
 
   const onValid = (values: BulkGiveCoinFormValues) => {

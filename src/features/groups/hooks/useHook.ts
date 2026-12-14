@@ -8,7 +8,6 @@ import {
   getAllGroups,
   updateGroup,
   getGroupById,
-  getGroupStats,
   addStudent,
   bulkAddStudents,
   removeStudent,
@@ -122,18 +121,14 @@ export const useUpdateGroup = (groupId: string) => {
   });
 };
 
-export const useGroup = (groupId: string) => {
+export const useGroup = (
+  groupId: string,
+  options?: { includeStats?: boolean },
+) => {
+  const includeStats = options?.includeStats ?? false;
   return useQuery({
-    queryKey: groupKeys.oneGroupById(groupId),
-    queryFn: () => getGroupById(groupId),
-    enabled: !!groupId,
-  });
-};
-
-export const useGroupStats = (groupId: string) => {
-  return useQuery({
-    queryKey: groupKeys.groupStats(groupId),
-    queryFn: () => getGroupStats(groupId),
+    queryKey: groupKeys.oneGroupById(groupId, { includeStats }),
+    queryFn: () => getGroupById(groupId, { includeStats }),
     enabled: !!groupId,
   });
 };

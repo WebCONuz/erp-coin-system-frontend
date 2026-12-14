@@ -27,5 +27,8 @@ export const scheduleTemplateKeys = {
   ],
 } as const;
 
+/** Guruh tanlanmagan kalendar so'rovi kaliti — guruhni backend tanlaydi. */
+export const DEFAULT_CALENDAR_GROUP = "default";
+
 /** `generate-sessions` — bir so'rovdagi eng katta oraliq (kun). */
 export const GENERATE_SESSIONS_MAX_DAYS = 92;

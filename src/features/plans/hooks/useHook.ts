@@ -6,7 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { sessionKeys } from "@/features/sessions/constants";
 import { lookupKeys } from "@/features/lookups/constants";
-import { scheduleTemplateKeys } from "../constants";
+import { DEFAULT_CALENDAR_GROUP, scheduleTemplateKeys } from "../constants";
 import {
   createException,
   createScheduleTemplate,
@@ -100,15 +100,42 @@ export const useDeleteScheduleTemplate = () => {
 };
 
 // ─── Calendar ─────────────────────────────────────────────────────────────────
-export const useScheduleCalendar = (params: {
-  groupId: string;
+/**
+ * `groupId` bo'sh bo'lsa kalendar guruhlar ro'yxatini kutmasdan so'raladi —
+ * guruhni backend tanlaydi (`data.groupId`). Javob o'sha guruh kaliti bilan
+ * ham keshga yoziladi, shuning uchun guruh tanlangach qayta so'rov ketmaydi.
+ */
+export const useScheduleCalendar = ({
+  groupId,
+  year,
+  month,
+}: {
+  groupId?: string;
   year: number;
   month: number;
 }) => {
+  const queryClient = useQueryClient();
+
   return useQuery({
-    queryKey: scheduleTemplateKeys.calendar(params),
-    queryFn: () => getScheduleCalendar(params),
-    enabled: !!params.groupId,
+    queryKey: scheduleTemplateKeys.calendar({
+      groupId: groupId || DEFAULT_CALENDAR_GROUP,
+      year,
+      month,
+    }),
+    queryFn: async () => {
+      const result = await getScheduleCalendar({ groupId, year, month });
+      if (!groupId && result.groupId) {
+        queryClient.setQueryData(
+          scheduleTemplateKeys.calendar({
+            groupId: result.groupId,
+            year,
+            month,
+          }),
+          result,
+        );
+      }
+      return result;
+    },
   });
 };
 

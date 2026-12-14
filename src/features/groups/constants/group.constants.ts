@@ -1,7 +1,12 @@
 export const groupKeys = {
   allGroups: (params?: Record<string, unknown>) => ["all-groups", params ?? {}],
-  oneGroupById: (id: string) => ["one-group-by-id", id],
-  groupStats: (id: string) => ["group-stats", id],
+  // `params` — `{ includeStats }`; invalidatsiya `oneGroupById(id)` bilan
+  // ikkala variantga ham ta'sir qiladi.
+  oneGroupById: (id: string, params?: Record<string, unknown>) => [
+    "one-group-by-id",
+    id,
+    params ?? {},
+  ],
 } as const;
 
 /** `POST /groups/:id/students/bulk` — bir so'rovda 1–300 ta, takrorsiz. */

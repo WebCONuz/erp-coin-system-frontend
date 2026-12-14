@@ -7,6 +7,7 @@ import type {
   CreateScheduleTemplateDto,
   GenerateSessionsDto,
   GenerateSessionsResponse,
+  ScheduleCalendarResult,
   ScheduleException,
   ScheduleTemplate,
   ScheduleTemplatesResponse,
@@ -57,16 +58,24 @@ export const deleteScheduleTemplate = async (
 };
 
 // ─── Calendar ─────────────────────────────────────────────────────────────────
+/**
+ * `groupId` ixtiyoriy: berilmasa backend birinchi faol guruhni tanlaydi va
+ * qaysi guruh ekanini `X-Calendar-Group-Id` header'ida qaytaradi (tenantda faol
+ * guruh bo'lmasa — `{}` va header yo'q).
+ */
 export const getScheduleCalendar = async (params: {
-  groupId: string;
+  groupId?: string;
   year: number;
   month: number;
-}): Promise<CalendarResponse> => {
+}): Promise<ScheduleCalendarResult> => {
   const res = await request.get<CalendarResponse>(
     `${ENDPOINTS.SCHEDULE_TEMPLATES}/calendar`,
-    { params },
+    { params: { ...params, groupId: params.groupId || undefined } },
   );
-  return res.data;
+  return {
+    calendar: res.data,
+    groupId: (res.headers["x-calendar-group-id"] as string | undefined) ?? null,
+  };
 };
 
 export const generateSessions = async (

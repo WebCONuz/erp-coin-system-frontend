@@ -9,18 +9,20 @@ import {
   SessionHeader,
   SessionStatusPanel,
 } from "@/features/sessions/components";
-import { useSession } from "@/features/sessions/hooks";
+import { useSessionRoster } from "@/features/sessions/hooks";
 
 const SessionDetailPage = () => {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
+  // Bitta so'rov: roster javobida to'liq sessiya ham keladi.
   const {
-    data: session,
+    data: roster,
     isLoading,
     isError,
     refetch,
     isFetching,
-  } = useSession(id ?? "");
+  } = useSessionRoster(id ?? "");
+  const session = roster?.session;
 
   return (
     <div className="space-y-4 sm:space-y-5">

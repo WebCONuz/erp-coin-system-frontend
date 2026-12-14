@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { CalendarClock, ChevronRight, Users } from "lucide-react";
-import type { GroupOverview } from "../../hooks/useMyGroupsOverview";
+import type { MyGroupItem, MyGroupNextSession } from "../../types";
 import { getGroupAccent } from "./groupAccent";
 
 // Date.getDay() tartibida: 0 — yakshanba.
@@ -27,17 +27,23 @@ function initials(name: string) {
 
 function nextSessionLabel(
   t: TFunction,
-  session: GroupOverview["nextSession"],
+  session: MyGroupNextSession | null,
 ) {
   if (!session) return null;
   const weekday = t(WEEKDAY_KEYS[new Date(session.sessionDate).getDay()]);
-  return `${weekday}, ${session.startTime}${session.room ? ` · ${session.room.name}` : ""}`;
+  return [
+    [weekday, session.startTime].filter(Boolean).join(", "),
+    session.room?.name,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
-export const MyGroupCard = ({ data }: { data: GroupOverview }) => {
+export const MyGroupCard = ({ data }: { data: MyGroupItem }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const accent = getGroupAccent(data.id);
+  const { stats } = data;
   const nextLabel = nextSessionLabel(t, data.nextSession);
 
   return (
@@ -77,7 +83,7 @@ export const MyGroupCard = ({ data }: { data: GroupOverview }) => {
         <div className="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-border text-center">
           <div>
             <p className="font-heading text-base font-bold text-coin-ink">
-              {data.coinThisMonth}
+              {stats.coinThisMonth}
             </p>
             <p className="text-[10px] text-muted-foreground mt-0.5">
               {t("studentProfile.groups.coinThisMonth")}
@@ -85,7 +91,8 @@ export const MyGroupCard = ({ data }: { data: GroupOverview }) => {
           </div>
           <div>
             <p className="font-heading text-base font-bold text-primary">
-              {data.homeworkTotal ? `${data.attendanceRate}%` : "—"}
+              {/* Davrda yo'qlama yozuvi bo'lmasa `null` — "0%" emas. */}
+              {stats.attendanceRate !== null ? `${stats.attendanceRate}%` : "—"}
             </p>
             <p className="text-[10px] text-muted-foreground mt-0.5">
               {t("students.detail.attendance")}
@@ -93,7 +100,7 @@ export const MyGroupCard = ({ data }: { data: GroupOverview }) => {
           </div>
           <div>
             <p className="font-heading text-base font-bold text-foreground">
-              {data.homeworkDone}/{data.homeworkTotal}
+              {stats.homeworkDone}/{stats.homeworkTotal}
             </p>
             <p className="text-[10px] text-muted-foreground mt-0.5">
               {t("studentProfile.groups.assignments")}
